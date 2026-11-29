@@ -18,25 +18,16 @@ authors = ["Juan Luna <juan.c.luna04@gmail.com>"]
 # `default` lets the test binary link libpython normally, while production
 # wheels still get extension-module from maturin (and the CI
 # `--features extension-module`).
-# `pqclean-pqc` is on by default so an ordinary build is unchanged. It is a
-# feature rather than a hard dependency so that `--no-default-features
-# --features pure-rust-pqc,...` genuinely *drops* the archived PQClean C code
-# and its three advisories, instead of adding a second implementation beside it.
-default = ["pqclean-pqc"]
+# RustCrypto ML-DSA is the only signing backend. PQClean was removed after
+# RUSTSEC-2026-0586: its default AVX2 verifier accepts non-conforming signatures
+# and upstream has published no fixed release. The compatibility fixtures under
+# tests/fixtures/pqclean-mldsa65 keep pre-migration identities and signatures
+# verifiable without retaining the vulnerable implementation in the lockfile.
+default = ["pure-rust-pqc"]
 extension-module = ["pyo3/extension-module"]
 embedded = []  # Strip non-essential components for edge/OT deployment
-# Swap the ML-DSA-65 backend from PQClean (C, upstream archived) to the pure-Rust
-# RustCrypto `ml-dsa` crate. Off by default and that is a measured decision, not
-# caution: signing costs 4.8x more on the pure-Rust backend, and signing is
-# per-commit work on the evidence path. See `src/pqc_trait.rs` for the numbers
-# and for the byte-compatibility properties that make the swap safe at all.
 pure-rust-pqc = ["dep:ml-dsa", "dep:rand_core", "dep:getrandom"]
-pqclean-pqc = ["dep:pqcrypto-mldsa", "dep:pqcrypto-traits"]
 full = ["extension-module"]  # All features
-# Both backends compiled together. Not a deployment configuration -- it exists
-# so the cross-backend byte-compatibility tests in `src/pqc_trait.rs` can run,
-# which is the evidence that a swap does not strand existing signatures.
-pqc-compat-tests = ["pqclean-pqc", "pure-rust-pqc"]
 # Zero-knowledge inclusion proofs over Spartan. Off by default: it adds 66
 # crates to the normal dependency graph (160 -> 226, measured with
 # `cargo tree --edges normal`), and a capability most deployments never enable
@@ -117,14 +108,7 @@ crc32fast = "1"
 # Low-contention Mutex for mmap WAL writes
 parking_lot = "0.12"
 
-# Post-quantum signing (ML-DSA-65 / FIPS 204)
-pqcrypto-mldsa = { version = "0.1", optional = true }
-pqcrypto-traits = { version = "0.3", optional = true }
-
-# Pure-Rust ML-DSA-65, behind `pure-rust-pqc`. Optional so the default build's
-# dependency surface is unchanged: this is a migration shield for the archived
-# PQClean upstream (RUSTSEC-2026-0166/-0162/-0163), not a second always-on
-# implementation of the same primitive.
+# Post-quantum signing (ML-DSA-65 / FIPS 204), using RustCrypto only.
 ml-dsa = { version = "0.1", optional = true }
 rand_core = { version = "0.10", optional = true }
 getrandom = { version = "0.4", optional = true }

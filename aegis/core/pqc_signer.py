@@ -11,7 +11,7 @@ valid. Those modules manufactured false cryptographic assurance and have been
 removed.
 
 ``PQCSigner`` performs genuine CRYSTALS-Dilithium (ML-DSA-65) signing and
-verification via the Rust extension (`pqcrypto-mldsa`, FIPS 204). The parameter
+verification via the Rust extension (RustCrypto `ml-dsa`, FIPS 204). The parameter
 sizes are fixed by the standard:
 
 ==================  ============
@@ -87,7 +87,7 @@ def backend_available() -> bool:
 
 
 class PQCSigner:
-    """Real ML-DSA-65 (FIPS 204) signer backed by the Rust ``pqcrypto-mldsa`` crate.
+    """Real ML-DSA-65 (FIPS 204) signer backed by RustCrypto's ``ml-dsa`` crate.
 
     Parameters
     ----------

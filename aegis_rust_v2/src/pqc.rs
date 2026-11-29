@@ -5,12 +5,10 @@
 //! ML-DSA-65 as Python sees it.
 //!
 //! This file is only the binding. Every cryptographic call goes through
-//! [`ActiveBackend`](crate::pqc_trait::ActiveBackend), so replacing the archived
-//! PQClean implementation with the pure-Rust one is a build flag rather than an
-//! edit here: the FFI symbols, the `PqcKeypair` class and its method names are
-//! unchanged either way. See `pqc_trait.rs` for the backend contract, the
-//! measured cost of the swap, and the byte-compatibility properties that make
-//! it safe.
+//! [`ActiveBackend`](crate::pqc_trait::ActiveBackend), currently RustCrypto's
+//! `ml-dsa`. The FFI symbols, `PqcKeypair` class and persisted FIPS 204 byte
+//! encodings are unchanged from the removed PQClean backend. Compatibility is
+//! covered by fixed historical fixtures in `pqc_trait.rs`.
 
 use pyo3::prelude::*;
 use pyo3::types::PyBytes;
@@ -99,13 +97,11 @@ pub fn generate_pqc_keypair() -> PyResult<PqcKeypair> {
 /// against the FIPS 204 encodings; malformed or wrong-size bytes are rejected
 /// with `ValueError` rather than silently accepted.
 ///
-/// Where the backend can derive the public key from the secret, the two halves
-/// are additionally checked to *belong together*. That is the failure worth
-/// catching: two valid keys from different identities are both the right length
-/// and pair to nothing, so every node signed under them would verify against
-/// nobody. PQClean exposes no derivation, so under the default build this falls
-/// back to the size check — which is exactly what the decoders it replaced did,
-/// since `from_bytes` there validated length and nothing else.
+/// The active backend derives the public key from the secret and checks that
+/// the two halves *belong together*. Two valid keys from different identities
+/// are both the right length but pair to nothing; accepting them would strand
+/// every node signed under them. Malformed expanded secrets are rejected rather
+/// than being mistaken for an optional backend capability.
 #[pyfunction]
 pub fn keypair_from_bytes(public_key: &[u8], private_key: &[u8]) -> PyResult<PqcKeypair> {
     if public_key.len() != PUBLIC_KEY_BYTES {
@@ -120,16 +116,11 @@ pub fn keypair_from_bytes(public_key: &[u8], private_key: &[u8]) -> PyResult<Pqc
             private_key.len()
         )));
     }
-    // An Err here is "this backend cannot derive", not "these keys disagree",
-    // so it is not promoted to a rejection: refusing a well-formed identity
-    // because the backend lacks an optional capability would take a working
-    // ledger offline.
-    if let Ok(derived) = ActiveBackend::public_from_secret(private_key) {
-        if derived != public_key {
-            return Err(value_error(
-                "public and secret key do not belong to the same ML-DSA-65 identity".to_string(),
-            ));
-        }
+    let derived = ActiveBackend::public_from_secret(private_key).map_err(|e| value_error(e.0))?;
+    if derived != public_key {
+        return Err(value_error(
+            "public and secret key do not belong to the same ML-DSA-65 identity".to_string(),
+        ));
     }
     Ok(PqcKeypair {
         public_key: public_key.to_vec(),
@@ -249,6 +240,13 @@ mod tests {
         assert!(keypair_from_bytes(&pk[..10], &sk).is_err());
         assert!(keypair_from_bytes(&pk, &sk[..10]).is_err());
         assert!(keypair_from_bytes(&pk, &sk).is_ok());
+    }
+
+    #[test]
+    fn keypair_from_bytes_rejects_mismatched_identities() {
+        let (pk_a, _sk_a) = ActiveBackend::keypair().unwrap();
+        let (_pk_b, sk_b) = ActiveBackend::keypair().unwrap();
+        assert!(keypair_from_bytes(&pk_a, &sk_b).is_err());
     }
 
     #[test]

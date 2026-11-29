@@ -962,7 +962,8 @@ mod tests {
     #[test]
     fn a_decoded_replica_is_indistinguishable_from_an_appended_one() {
         let a = replica(1, &["a1", "a2", "a3"]);
-        let round_tripped = CausalMmr::decode_state(&a.encode_state().unwrap(), 1).expect("decodes");
+        let round_tripped =
+            CausalMmr::decode_state(&a.encode_state().unwrap(), 1).expect("decodes");
         assert_eq!(round_tripped.root(), a.root());
         assert_eq!(round_tripped.leaf_count(), a.leaf_count());
         assert_eq!(round_tripped.peaks(), a.peaks());
@@ -977,7 +978,8 @@ mod tests {
         let b = replica(2, &["b1", "b2", "b3"]);
 
         let in_process = a.join(&b);
-        let over_wire = a.join(&CausalMmr::decode_state(&b.encode_state().unwrap(), 1).expect("decodes"));
+        let over_wire =
+            a.join(&CausalMmr::decode_state(&b.encode_state().unwrap(), 1).expect("decodes"));
 
         assert_eq!(over_wire.root(), in_process.root());
         assert_eq!(over_wire.leaf_count(), in_process.leaf_count());
@@ -992,7 +994,10 @@ mod tests {
         // Same leaf set reached from opposite directions on different
         // replicas: the bytes must be identical, sender id included in
         // nothing.
-        assert_eq!(a.join(&b).encode_state().unwrap(), b.join(&a).encode_state().unwrap());
+        assert_eq!(
+            a.join(&b).encode_state().unwrap(),
+            b.join(&a).encode_state().unwrap()
+        );
         assert_eq!(a.join(&b).root(), b.join(&a).root());
     }
 

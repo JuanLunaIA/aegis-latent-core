@@ -454,7 +454,11 @@ mod tests {
         // Dropping the first handle releases the lock.
         drop(first);
         let third = RustWal::open(&path, Some(1024 * 1024));
-        assert!(third.is_ok(), "lock was not released on drop: {:?}", third.err());
+        assert!(
+            third.is_ok(),
+            "lock was not released on drop: {:?}",
+            third.err()
+        );
     }
 
     #[test]
@@ -467,7 +471,10 @@ mod tests {
         }
         let second = RustWal::open(&path, Some(1024 * 1024)).unwrap();
         let records = second.read_all().unwrap();
-        assert_eq!(records, vec![r#"{"seq":1}"#.to_string(), r#"{"seq":2}"#.to_string()]);
+        assert_eq!(
+            records,
+            vec![r#"{"seq":1}"#.to_string(), r#"{"seq":2}"#.to_string()]
+        );
     }
 
     #[test]
@@ -630,7 +637,10 @@ mod tests {
         assert_eq!(header_end(0, FRAME_HEADER), Some(FRAME_HEADER));
         assert_eq!(header_end(0, FRAME_HEADER - 1), None);
         // Exact fit at the top of the address space, then one past it.
-        assert_eq!(header_end(usize::MAX - FRAME_HEADER, usize::MAX), Some(usize::MAX));
+        assert_eq!(
+            header_end(usize::MAX - FRAME_HEADER, usize::MAX),
+            Some(usize::MAX)
+        );
         assert_eq!(header_end(usize::MAX, usize::MAX), None);
         assert_eq!(header_end(usize::MAX - FRAME_HEADER + 1, usize::MAX), None);
     }
