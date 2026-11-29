@@ -4,7 +4,7 @@
 **Scope:** every security control implemented in the checked-out source, with its evidence, its boundary, and who is responsible for configuring it.
 **Boundary:** a control being implemented is not a control being effective in your environment. Every row marked configuration-dependent requires target acceptance. See [Boundaries](../BOUNDARIES.md) and [Claims Matrix](../CLAIMS_MATRIX.md).
 
-**Last reviewed:** 2026-09-02
+**Last reviewed:** 2026-11-23 UTC
 
 ---
 

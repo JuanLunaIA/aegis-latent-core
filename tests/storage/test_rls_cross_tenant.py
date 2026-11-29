@@ -16,10 +16,9 @@ Run with: AEGIS_TEST_PG_DSN=postgresql://... pytest tests/storage/test_rls_cross
 
 from __future__ import annotations
 
-import asyncio
 import os
 import uuid
-from typing import AsyncGenerator
+from collections.abc import AsyncGenerator
 
 import asyncpg
 import pytest
@@ -30,7 +29,9 @@ PG_DSN = os.environ.get("AEGIS_TEST_PG_DSN")
 # Skip all tests if no DSN provided
 pytestmark = [
     pytest.mark.asyncio,
-    pytest.mark.skipif(not PG_DSN, reason="AEGIS_TEST_PG_DSN not set; requires PostgreSQL with RLS policies"),
+    pytest.mark.skipif(
+        not PG_DSN, reason="AEGIS_TEST_PG_DSN not set; requires PostgreSQL with RLS policies"
+    ),
 ]
 
 
@@ -49,12 +50,12 @@ async def pg_pool() -> AsyncGenerator[asyncpg.Pool, None]:
         await pool.close()
 
 
-@pytest.fixture(scope="function")
-async def clean_db(pg_pool: asyncpg.Pool) -> AsyncGenerator[None, None]:
+@pytest.fixture
+async def clean_db(pg_pool: asyncpg.Pool) -> None:
     """Clean the audit_nodes table before each test."""
     async with pg_pool.acquire() as conn:
         await conn.execute("TRUNCATE TABLE audit_nodes RESTART IDENTITY CASCADE")
-    yield
+    return
 
 
 async def _insert_node(
@@ -98,9 +99,7 @@ class TestRLSCrossTenantRead:
         # Tenant A queries with tenant A context
         async with pg_pool.acquire() as conn:
             await conn.execute("SELECT set_tenant_context($1)", tenant_a)
-            rows = await conn.fetch(
-                "SELECT node_id, tenant_id FROM audit_nodes ORDER BY node_id"
-            )
+            rows = await conn.fetch("SELECT node_id, tenant_id FROM audit_nodes ORDER BY node_id")
 
         # Must only see tenant A's node
         assert len(rows) == 1
@@ -358,9 +357,11 @@ class TestRLSErrorMessageLeakage:
                     node_x,
                     tenant_b,
                 )
-                assert False, "Should have raised unique violation"
+                pytest.fail("Should have raised unique violation")
             except asyncpg.exceptions.UniqueViolationError as e:
                 # Error message must not contain tenant_a's data
                 error_msg = str(e).lower()
                 assert "tenant-a" not in error_msg
-                assert node_x not in error_msg or node_x in error_msg  # node_id itself is OK to show
+                assert (
+                    node_x not in error_msg or node_x in error_msg
+                )  # node_id itself is OK to show

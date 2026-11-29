@@ -4,13 +4,12 @@ SPDX-License-Identifier: LicenseRef-Aegis-Commercial-1.0
 Licensed under the Aegis Commercial License 1.0; see LICENSE and NOTICE.
 -->
 
-# Aegis Latent Core — Threat Model v5.0.2 Source Baseline
+# Aegis Latent Core — Threat Model v5.1.0 Source Baseline
 
 This threat model is for AppSec reviewers, CISOs, platform engineers and incident responders. It uses a STRIDE-oriented data-flow review to identify assets, trust boundaries, failure behavior, mitigations and residual risk for the current gateway boundary. A target deployment review remains required.
 
-**Last verified:** 2026-08-27 UTC
-**Release baseline:** four-layer truth model
-**Source baseline:** `v5.0.2` with fourteen synchronized anchors — the published release that keeps the terms it shipped with; the most recent published release is `v5.0.1`, **published 2026-09-24 on every surface (PyPI `aegis-latent-core` `5.0.1` followed on 2026-09-26)**, read back the same day (`docs/RELEASE_STATUS.md` §1.0a). The previous release is `v5.0.0`, published 2026-09-16 on every surface except PyPI `aegis-latent-core` (see `docs/RELEASE_STATUS.md` §1.0) — source metadata does not establish external lifecycle state, so each surface was read back separately. The most recent version published on **every** surface is `v4.1.2`, whose tag, GitHub Release, PyPI, npm, OCI digest and signature objects were read back on 2026-09-04 and are recorded in `docs/RELEASE_STATUS.md` §1.1; `cosign verify` and `gh attestation verify` were not run
+**Last verified:** 2026-11-23 UTC
+**Release baseline:** `5.1.0` with fourteen synchronized anchors — published release under `LicenseRef-Aegis-Commercial-1.0`. Most recent published release: `5.1.0`, published 2026-11-19 on every surface (PyPI `aegis-latent-core` `5.1.0` read back 2026-11-19 in `docs/RELEASE_STATUS.md` §1.0f). Source metadata does not establish external lifecycle state, so each surface was read back separately.
 **Immutable comparison source:** `fdace8844568eb788216740b2cb5daf187d99d3b` with `4.0.0` anchors
 **Previous public GitHub Release:** `v4.0.1` lightweight tag targeting `6469904380218584ae0b5221334bc9a46500f5ba`
 **Observed registries:** PyPI/npm `4.0.0`, without workflow provenance attribution

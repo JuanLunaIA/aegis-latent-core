@@ -2,9 +2,8 @@
 
 This runbook is for security operators and platform engineers rotating HMAC keys without a process restart. It defines the versioned keyring contract, overlap window, rollback and acceptance boundary. The local result does not prove a real secret-manager or orchestrator deployment.
 
-**Last verified:** 2026-08-27 UTC
-**Release baseline:** four-layer truth model
-**Source baseline:** `v5.0.2` with fourteen synchronized anchors — the published release that keeps the terms it shipped with; the most recent published release is `v5.0.1`, **published 2026-09-24 on every surface (PyPI `aegis-latent-core` `5.0.1` followed on 2026-09-26)**, read back the same day (`docs/RELEASE_STATUS.md` §1.0a). The previous release is `v5.0.0`, published 2026-09-16 on every surface except PyPI `aegis-latent-core` (see `docs/RELEASE_STATUS.md` §1.0) — source metadata does not establish external lifecycle state, so each surface was read back separately. The most recent version published on **every** surface is `v4.1.2`, whose tag, GitHub Release, PyPI, npm, OCI digest and signature objects were read back on 2026-09-04 and are recorded in `docs/RELEASE_STATUS.md` §1.1; `cosign verify` and `gh attestation verify` were not run
+**Last verified:** 2026-11-23 UTC
+**Release baseline:** `5.1.0` with fourteen synchronized anchors — published release under `LicenseRef-Aegis-Commercial-1.0`. Most recent published release: `5.1.0`, published 2026-11-19 on every surface (PyPI `aegis-latent-core` `5.1.0` read back 2026-11-19 in `docs/RELEASE_STATUS.md` §1.0f). Source metadata does not establish external lifecycle state, so each surface was read back separately.
 **Immutable comparison source:** `fdace8844568eb788216740b2cb5daf187d99d3b` with `4.0.0` anchors
 **Previous public GitHub Release:** `v4.0.1` lightweight tag targeting `6469904380218584ae0b5221334bc9a46500f5ba`
 **Observed registries:** PyPI/npm `4.0.0`, without workflow provenance attribution
