@@ -16,6 +16,7 @@ checker that only ever passes is worse than no checker, because it is trusted.
 from __future__ import annotations
 
 import importlib.util
+import subprocess
 import sys
 from pathlib import Path
 
@@ -86,6 +87,22 @@ def test_placeholder_left_behind_is_flagged(tmp_path):
     assert "placeholder" in _rules(findings)
 
 
+@pytest.mark.parametrize(
+    "sentence",
+    [
+        "Porque incluye todo: código fuente y despliegue.",
+        "Todo lo que identifica el contenido queda sellado.",
+        "Vacío = todo queda local.",
+    ],
+)
+def test_spanish_todo_is_not_an_english_placeholder(tmp_path, sentence):
+    root = _corpus(tmp_path, {"README.md": f"# Documento\n\n{sentence}\n"})
+    findings = verify_docs.check_placeholders(
+        root / "README.md", "README.md", (root / "README.md").read_text().splitlines()
+    )
+    assert "placeholder" not in _rules(findings)
+
+
 def test_duplicate_status_callout_and_pricing_are_flagged(tmp_path):
     root = _corpus(
         tmp_path,
@@ -109,6 +126,36 @@ def test_broken_relative_link_is_flagged(tmp_path):
         root, root / "README.md", "README.md", (root / "README.md").read_text().splitlines()
     )
     assert "broken-link" in _rules(findings)
+
+
+def _git_repository(tmp_path: Path) -> Path:
+    root = _corpus(
+        tmp_path,
+        {
+            "README.md": "# Tracked documentation\n",
+            "untracked.md": "# Scratch\n\nSee [missing](NOWHERE.md).\n",
+        },
+    )
+    subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+    subprocess.run(["git", "add", "README.md"], cwd=root, check=True)
+    return root
+
+
+def test_markdown_corpus_excludes_untracked_scratch(tmp_path):
+    root = _git_repository(tmp_path)
+    assert verify_docs._iter_markdown(root) == [root / "README.md"]
+
+
+def test_anchor_gate_excludes_untracked_scratch(tmp_path):
+    root = _git_repository(tmp_path)
+    result = subprocess.run(  # noqa: S603
+        ["bash", str(ROOT / "scripts/verify_links.sh"), "--root", str(root)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "PASS (0 relative links and anchors resolved)" in result.stdout
 
 
 def test_missing_internal_marker_is_flagged(tmp_path):

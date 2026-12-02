@@ -1,10 +1,9 @@
-# Compliance Contribution Map — Aegis Latent Core v5.0.2 Source Baseline
+# Compliance Contribution Map — Aegis Latent Core v5.1.0 Source Baseline
 
 This document explains which **implemented technical behaviors** may contribute evidence to a customer security, privacy, AI-governance, or audit program. It is written for compliance officers, security reviewers, procurement teams, and counsel. It does **not** determine compliance, certification, authorization, legal admissibility, or contractual sufficiency.
 
-**Last verified:** 2026-08-27 UTC
-**Release baseline:** four-layer truth model
-**Source baseline:** checked-out source metadata is synchronized at `v5.0.2` — the published release that keeps the terms it shipped with; the most recent published release is `v5.0.1`, **published 2026-09-24 on every surface (PyPI `aegis-latent-core` `5.0.1` followed on 2026-09-26)**, read back the same day (`docs/RELEASE_STATUS.md` §1.0a). The previous release is `v5.0.0`, published 2026-09-16 on every surface except PyPI `aegis-latent-core`; `v4.1.2` was the last version published on every surface before `5.0.1` completed the set on 2026-09-26
+**Last verified:** 2026-11-23 UTC
+**Release baseline:** checked-out source metadata is synchronized at `5.1.0` — published release under `LicenseRef-Aegis-Commercial-1.0`. Most recent published release: `5.1.0`, published 2026-11-19 on every surface (PyPI `aegis-latent-core` `5.1.0` read back 2026-11-19 in `docs/RELEASE_STATUS.md` §1.0f). `v5.0.3`, `v5.0.2`, `v5.0.1`, `v5.0.0` and `v4.1.2` remain historical.
 **External lifecycle boundary:** source metadata does not prove a tag, GitHub Release, registry package, OCI image, deployment, compliance result, or acceptance; verify each surface by external readback
 **Historical evidence baseline:** retained `v3.1.0` artifacts and measurements remain historical
 **Owner:** Release owner and qualified customer reviewer

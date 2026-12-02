@@ -16,6 +16,36 @@ All notable changes to **Aegis Latent Core** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **Authenticated WAF evaluation (`POST /v1/waf/evaluate`)**: evaluates the
+  submitted text through the gateway's configured WAF without calling an
+  upstream model or writing request evidence. The bounded response reports the
+  real allow/reject verdict and detector metadata; authentication, request
+  limits and fail-closed configuration remain in force.
+
+### Security
+
+- **Removed the PQClean ML-DSA backend** after `RUSTSEC-2026-0586` disclosed
+  non-conforming signature acceptance in its default AVX2 verifier with no fixed
+  release. RustCrypto `ml-dsa` is now the sole backend, and the historical
+  RustSec suppressions for the removed family are gone. Fixed fixtures prove
+  that one pre-migration PQClean public key, expanded secret and signature still
+  work; this is a compatibility witness for that fixture class, not a universal
+  proof. Loading a persisted identity now rejects mismatched public/private
+  halves instead of accepting them when derivation fails.
+- **Updated `url` from 2.5.8 to 2.5.9** and `form_urlencoded` from 1.2.2 to
+  1.2.3. Plain `cargo audit` completes with zero vulnerabilities and two
+  unmaintained-crate warnings, with no advisory ignore configured.
+
+### Fixed
+
+- Replaced a `CHANGELOG` link to a nonexistent 5.0.1 readiness archive with the
+  maintained release-status document and normalized the Rust tree with the
+  current `rustfmt`.
+
 ## [5.1.0] — 2026-11-19
 
 Source release target only. `docs/RELEASE_STATUS.md` records no publication
@@ -554,7 +584,7 @@ fixed. Every check and its result is in
 **Remediation (2026-09-24, PR #205): the halt is resolved in source.** Every
 blocker and every open finding above was fixed, and ten more were found and
 fixed along the way. The current state is
-[`RELEASE_READINESS_v5.0.1.md`](docs/archive/RELEASE_READINESS_v5.0.1.md), and the
+[`RELEASE_STATUS.md`](docs/RELEASE_STATUS.md), and the
 per-item evidence is `evidence/registry/reg-d67_d86_closure.txt`. The owner
 then merged it and authorized the release recorded above.
 

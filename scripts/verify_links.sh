@@ -43,6 +43,7 @@ fi
 
 python3 - "$ROOT" <<'PYTHON'
 import re
+import subprocess
 import sys
 import unicodedata
 from pathlib import Path
@@ -74,9 +75,22 @@ def slugify(text: str) -> str:
 
 
 def markdown_files() -> list[Path]:
+    # Match docs/STYLE_GUIDE.md: the maintained corpus is tracked in this git
+    # repository. Do not lint scratch files or independent nested checkouts.
+    try:
+        result = subprocess.run(
+            ["git", "ls-files", "--cached", "-z", "--", "*.md"],
+            cwd=root,
+            check=True,
+            capture_output=True,
+        )
+    except (OSError, subprocess.CalledProcessError):
+        candidates = list(root.rglob("*.md"))
+    else:
+        candidates = [root / item.decode("utf-8") for item in result.stdout.split(b"\0") if item]
     return sorted(
-        p for p in root.rglob("*.md")
-        if not any(part in EXCLUDED for part in p.relative_to(root).parts)
+        p for p in candidates
+        if p.is_file() and not any(part in EXCLUDED for part in p.relative_to(root).parts)
     )
 
 

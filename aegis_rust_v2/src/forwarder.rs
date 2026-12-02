@@ -291,7 +291,9 @@ impl RustForwarder {
                     .collect();
                 let content = read_body_bounded(&mut resp, max_response_bytes).await?;
 
-                Ok::<(i32, Vec<u8>, Vec<(String, String)>), ForwardError>((status, content, headers))
+                Ok::<(i32, Vec<u8>, Vec<(String, String)>), ForwardError>((
+                    status, content, headers,
+                ))
             })
         });
 
@@ -444,7 +446,9 @@ mod tests {
     #[test]
     fn a_declared_length_over_the_cap_is_refused() {
         // Content-Length says 5000 against a 1024 cap, and no body follows.
-        let url = serve_once(b"HTTP/1.1 200 OK\r\nContent-Length: 5000\r\nConnection: close\r\n\r\n".to_vec());
+        let url = serve_once(
+            b"HTTP/1.1 200 OK\r\nContent-Length: 5000\r\nConnection: close\r\n\r\n".to_vec(),
+        );
         let outcome = rt().expect("runtime").block_on(fetch_capped(&url));
         assert_eq!(outcome, Err("too large: 1024".to_string()));
     }
@@ -453,7 +457,8 @@ mod tests {
     fn a_chunked_body_over_the_cap_is_refused_mid_stream() {
         // Four 400-byte chunks, no Content-Length: only the counted reads can
         // stop this, and the refusal must arrive before 1600 bytes accumulate.
-        let mut response = b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n".to_vec();
+        let mut response =
+            b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n".to_vec();
         for _ in 0..4 {
             response.extend_from_slice(b"190\r\n");
             response.extend_from_slice(&vec![b'z'; 400]);

@@ -2411,6 +2411,36 @@ def create_app(settings: AegisSettings | None = None) -> FastAPI:
             content={"status": "ready" if forwarder_ready else "starting"},
         )
 
+    @app.post("/v1/waf/evaluate")
+    async def evaluate_waf(
+        request: Request,
+        principal: Annotated[Principal, Depends(validate_proxy_auth)],
+    ) -> JSONResponse:
+        """Evaluate one request with the effective WAF, without proxying or persisting it.
+
+        This is deliberately a single-request WAF oracle, not a second policy engine:
+        retrieved-content scanning, multi-turn session state, PII handling, rate limiting,
+        provider dispatch and evidence commits do not run on this diagnostic path.
+        """
+        raw_body = await request.body()
+        body = _parse_request_json(raw_body)
+        _request_tenant(request, principal)
+        with observability.record_span("aegis.waf.evaluate") as span:
+            verdict = state.waf.inspect_payload(body)
+            if span:
+                span.set_attribute("waf.allowed", str(verdict.allowed))
+        return JSONResponse(
+            {
+                "allowed": verdict.allowed,
+                "reason": verdict.reason,
+                "score": verdict.score,
+                "shadow_blocked": verdict.shadow_blocked,
+                "scope": "single-request-waf",
+                "provider_forwarded": False,
+                "evidence_persisted": False,
+            }
+        )
+
     @app.post("/v1/chat/completions")
     async def chat_completions(
         request: Request,

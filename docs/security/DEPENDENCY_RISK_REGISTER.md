@@ -192,7 +192,54 @@ required.
 Borrows. That is not a proof that the crate is free of unsoundness, and Miri
 covers only the paths a test actually executes.
 
-## Maintenance risk: the post-quantum signing stack
+## Remediated 2026-11-29: PQClean AVX2 signature verification
+
+`RUSTSEC-2026-0586` changed the disposition below. Unlike the earlier
+unmaintained-status notices, it reports an actual defect: with the default
+`avx2` feature, `pqcrypto-mldsa 0.1.2` accepts non-conforming ML-DSA signatures.
+The live crates.io resolution still selected 0.1.2 and the RustSec database
+reported no fixed release.
+
+**Disposition: MIGRATION COMPLETED; VULNERABLE BACKEND REMOVED.** Disabling
+`avx2` alone was insufficient because `cargo audit` evaluates the locked crate
+rather than the selected feature set, and leaving the backend optional would
+preserve a vulnerable build path. `pqcrypto-mldsa`, `pqcrypto-traits` and their
+private dependency closure were removed from `Cargo.toml`/`Cargo.lock`;
+RustCrypto `ml-dsa` is now the sole default backend. No RustSec advisory is
+ignored in `.cargo/audit.toml` or the CI invocation.
+
+**Compatibility witness.** Before removing the crate, a disposable test-only
+identity and signature were generated through PQClean's portable (non-AVX2)
+API. The fixtures under `aegis_rust_v2/tests/fixtures/pqclean-mldsa65/` retain
+those exact bytes. `historical_pqclean_signature_still_verifies` checks the
+historical signature and rejects a modified message;
+`historical_pqclean_identity_survives` derives the same public key from the
+persisted 4032-byte secret and verifies a new signature under it. These tests
+establish compatibility for the retained FIPS 204 fixture class, not for every
+possible historical key or malformed encoding.
+
+**Fail-closed identity loading.** `keypair_from_bytes` now requires public-key
+derivation to succeed and rejects a well-formed public/private pair taken from
+different identities. The previous fallback treated a derivation error as an
+unsupported optional capability, which was appropriate only while PQClean could
+not derive the key.
+
+**Audit result.** Plain `cargo audit` reports zero vulnerabilities and two
+allowed unmaintained warnings (`bincode 1.3.3`, `paste 1.0.15`). `url` was
+updated to 2.5.9 and `form_urlencoded` to 1.2.3. A clean audit is a dated scan
+result, not a claim that the dependency set is vulnerability-free.
+
+The retained performance comparison below still bounds the migration: pure-Rust
+signing measured approximately 4.80x slower on one repository host. Security
+removal was necessary despite that cost; no production capacity or constant-time
+claim follows.
+
+## Historical maintenance risk: the post-quantum signing stack
+
+The remainder of this section is the superseded 2026-09 disposition, retained
+for the measurements and decision history. Its statements that PQClean is the
+default and the swap has not been taken are no longer current; the remediation
+above controls.
 
 This is the most significant finding of the review, and it was not in the
 brief.

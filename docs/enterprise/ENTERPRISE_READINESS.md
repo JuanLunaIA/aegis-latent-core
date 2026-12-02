@@ -79,8 +79,8 @@ Runbooks are written from the source's actual behaviour, not invented. They have
 | --- | --- |
 | OpenAI-compatible gateway | Implemented |
 | Anthropic path | Implemented, bounded by SDK test coverage |
-| Python SDK | Implemented; PyPI `aegis-latent-sdk` carries `5.0.3` as of the 2026-10-30 readback — see [Release Status](../RELEASE_STATUS.md) §1.0e |
-| TypeScript SDK | Implemented; same registry caveat |
+|| Python SDK | Implemented; PyPI `aegis-latent-sdk` carries `5.1.0` as of the 2026-11-19 readback — see [Release Status](../RELEASE_STATUS.md) §1.0f ||
+|| TypeScript SDK | Implemented; same registry caveat ||
 | Proof verification in both SDKs | Implemented |
 | Forensic dashboard | Implemented; browser-facing authentication is yours |
 | Orchestration framework integrations | Not implemented |
