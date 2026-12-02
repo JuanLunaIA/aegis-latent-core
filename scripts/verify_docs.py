@@ -28,6 +28,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -266,12 +267,13 @@ DENIAL_HEADING_RE = re.compile(
 HEADING_LINE_RE = re.compile(r"^\s*(#{1,6})\s+(.+?)\s*$")
 
 #: An editorial placeholder marker, as opposed to the same letters occurring
-#: inside an identifier or a reference to markers elsewhere. ``TODO:`` at the
-#: start of a clause is a placeholder; ``ci-build-placeholder`` is a literal
-#: value name and ``critical TODO/FIXME markers listed in ...`` is a reference.
+#: inside an identifier or a reference to markers elsewhere. Technical markers
+#: are case-sensitive: Spanish ``todo``/``Todo`` means ``all``, not ``TODO``.
+#: ``ci-build-placeholder`` is a literal value name and a sentence discussing
+#: TODO/FIXME markers is a reference, not unfinished documentation.
 PLACEHOLDER_RE = re.compile(
-    r"(?<![\w-])(TODO|TBD|FIXME|XXX)(?![\w-])|(?<![\w-])(Lorem ipsum|Coming soon)(?![\w-])",
-    re.IGNORECASE,
+    r"(?<![\w-])(?:TODO|TBD|FIXME|XXX)(?![\w-])|"
+    r"(?<![\w-])(?i:Lorem ipsum|Coming soon)(?![\w-])"
 )
 
 #: Words that mark a placeholder token as being discussed rather than left behind.
@@ -309,12 +311,24 @@ class Finding:
 
 
 def _iter_markdown(root: Path) -> list[Path]:
-    out: list[Path] = []
-    for path in root.rglob("*.md"):
-        if any(part in EXCLUDED_DIRS for part in path.relative_to(root).parts):
-            continue
-        out.append(path)
-    return sorted(out)
+    """Return this repository's tracked Markdown, never a nested checkout's files."""
+    try:
+        result = subprocess.run(  # noqa: S603
+            ["git", "ls-files", "--cached", "-z", "--", "*.md"],
+            cwd=root,
+            check=True,
+            capture_output=True,
+        )
+    except (OSError, subprocess.CalledProcessError):
+        candidates = list(root.rglob("*.md"))
+    else:
+        candidates = [root / item.decode("utf-8") for item in result.stdout.split(b"\0") if item]
+    return sorted(
+        path
+        for path in candidates
+        if path.is_file()
+        and not any(part in EXCLUDED_DIRS for part in path.relative_to(root).parts)
+    )
 
 
 def _strip_code_blocks(lines: list[str]) -> list[tuple[int, str]]:

@@ -2,10 +2,8 @@
 
 This guide is for SRE, platform, infrastructure, and security operations teams deploying Aegis in a controlled environment. It defines the deployment dependencies, topology choices, telemetry, failure handling, backup expectations, and rollback boundaries. It does not establish an availability SLO, compliance status, or authorization.
 
-**Last verified:** 2026-08-27 UTC
-**Release baseline:** `v5.0.2` — the published release that keeps the terms it shipped with; the most recent published release is `v5.0.1`, **published 2026-09-24 on every surface (PyPI `aegis-latent-core` `5.0.1` followed on 2026-09-26)**, read back the same day (see `docs/RELEASE_STATUS.md` §1.0a). The previous release is `v5.0.0`, published 2026-09-16 on every surface except PyPI `aegis-latent-core` (see `docs/RELEASE_STATUS.md` §1.0); `v4.1.2` was the last version published on every surface before `5.0.1` completed the set on 2026-09-26, read back 2026-09-04. External release status always requires independent readback, recorded in `docs/RELEASE_STATUS.md` §1.1
-**Source baseline:** `v5.0.2` — the published release that keeps the terms it shipped with; the most recent published release is `v5.0.1`, **published 2026-09-24 on every surface (PyPI `aegis-latent-core` `5.0.1` followed on 2026-09-26)**, read back the same day (see `docs/RELEASE_STATUS.md` §1.0a). The previous release is `v5.0.0`, published 2026-09-16 on every surface except PyPI `aegis-latent-core` (see `docs/RELEASE_STATUS.md` §1.0); source metadata does not establish publication or target acceptance
-**Retained evidence baseline:** published `v3.1.0` artifacts; retained measurements remain historical
+**Last verified:** 2026-11-23 UTC
+**Release baseline:** checked-out source `5.1.0` with fourteen synchronized anchors under `LicenseRef-Aegis-Commercial-1.0`. Most recent published release: `5.1.0`, published 2026-11-19 on every surface (PyPI, npm, GHCR) — read back confirmed in `docs/RELEASE_STATUS.md` §1.0f. `v5.0.3`, `v5.0.2`, `v5.0.1`, `v5.0.0` and `v4.1.2` remain historical.
 **Distribution verification:** resolve the signed tag, GitHub Release assets, package registries, OCI digest, and attestations independently before deployment
 **Audience:** Platform engineering, SRE, security operations
 **Primary deployment contract:** [`DEPLOYMENT_GUIDE.md`](../DEPLOYMENT_GUIDE.md)

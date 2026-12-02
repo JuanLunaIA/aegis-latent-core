@@ -370,7 +370,10 @@ fn pack_bits<CS: ConstraintSystem<Fr>>(
     mut cs: CS,
     bits: &[Boolean],
 ) -> Result<AllocatedNum<Fr>, SynthesisError> {
-    assert!(bits.len() as u32 <= Fr::CAPACITY, "chunk exceeds field capacity");
+    assert!(
+        bits.len() as u32 <= Fr::CAPACITY,
+        "chunk exceeds field capacity"
+    );
 
     // `None` once any bit has no assignment: that is shape synthesis, where the
     // variable must still be allocated but carries no value.
@@ -414,7 +417,12 @@ pub fn root_to_public_values(root: &[u8; 32]) -> Vec<Fr> {
         .map(|half| {
             half.iter().fold(Fr::ZERO, |acc, byte| {
                 (0..8).fold(acc, |acc, i| {
-                    acc.double() + if (byte >> (7 - i)) & 1 == 1 { Fr::ONE } else { Fr::ZERO }
+                    acc.double()
+                        + if (byte >> (7 - i)) & 1 == 1 {
+                            Fr::ONE
+                        } else {
+                            Fr::ZERO
+                        }
                 })
             })
         })
@@ -1021,12 +1029,7 @@ mod tests {
         // Six leaves: peaks of height 2 and 1. The circuit compares the walk
         // against every peak, so `peak_index` is not part of the shape.
         let (target, _) = passed_leaf(PREFIX);
-        let first = [
-            target,
-            leaf_hash(b"o1"),
-            leaf_hash(b"o2"),
-            leaf_hash(b"o3"),
-        ];
+        let first = [target, leaf_hash(b"o1"), leaf_hash(b"o2"), leaf_hash(b"o3")];
         let (peak_a, path) = perfect_tree(&first, 0);
         let (peak_b, _) = perfect_tree(&[leaf_hash(b"o4"), leaf_hash(b"o5")], 0);
 
@@ -1074,7 +1077,10 @@ mod tests {
         let honest = WafPassInclusionCircuit::new(shape, witness(vec![peak_a, peak_b])).unwrap();
         let reordered = WafPassInclusionCircuit::new(shape, witness(vec![peak_b, peak_a])).unwrap();
 
-        assert_eq!(honest.committed_root(), Some(bagged_root(&[peak_a, peak_b])));
+        assert_eq!(
+            honest.committed_root(),
+            Some(bagged_root(&[peak_a, peak_b]))
+        );
         assert_ne!(reordered.committed_root(), honest.committed_root());
     }
 

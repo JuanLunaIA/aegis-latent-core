@@ -1,7 +1,7 @@
 # Usage Examples — Aegis Latent Core
 
-**Last verified:** 2026-10-29 UTC
-**Release baseline:** `v5.0.3` is published on GitHub Release, both PyPI distributions, npm SDK and GHCR, read back on 2026-10-30 (see `docs/RELEASE_STATUS.md` §1.0e); both `pip install aegis-latent-core` and `pip install aegis-latent-sdk` resolve to `5.0.3`. `v5.0.2` and earlier remain historical.
+**Last verified:** 2026-11-23 UTC
+**Release baseline:** checked-out source `5.1.0`, fourteen synchronized anchors, `LicenseRef-Aegis-Commercial-1.0`. Most recent published release: `5.1.0`, published 2026-11-19 on every surface (PyPI, npm, GHCR) — read back confirmed in `docs/RELEASE_STATUS.md` §1.0f. `v5.0.3` and earlier remain historical.
 **Audience:** developers integrating Aegis for the first time
 **Root document:** [`README.md`](../README.md)
 

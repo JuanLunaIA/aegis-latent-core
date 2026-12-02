@@ -82,7 +82,7 @@ def _pqc_signing() -> ControlCapability:
         status="REAL" if real else "UNAVAILABLE",
         module="aegis.core.pqc_signer",
         detail=(
-            "ML-DSA-65 (FIPS 204) via the Rust pqcrypto-mldsa backend"
+            "ML-DSA-65 (FIPS 204) via the RustCrypto ml-dsa backend"
             if real
             else "Rust aegis_rust extension not importable; no simulated fallback exists"
         ),

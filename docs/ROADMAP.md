@@ -6,10 +6,10 @@ Licensed under the Aegis Commercial License 1.0; see LICENSE and NOTICE.
 
 # Aegis Latent Core — Engineering and Market Roadmap
 
-**Status:** `v5.0.3` under the Aegis Commercial License 1.0, published 2026-10-30 on GitHub Release, both PyPI distributions, npm SDK and GHCR; the PyPI gateway distribution is published at `5.0.3` (`docs/RELEASE_STATUS.md` §1.0e). The previous published release is `v5.0.2` under the licence it shipped with (§1.0d); `v5.0.1` (2026-09-24/26, §1.0a) and `v5.0.0` (2026-09-16 except PyPI `aegis-latent-core`) remain historical. Source metadata does not establish external lifecycle or target-acceptance state.
-**Last verified:** 2026-10-30 UTC
-**Release baseline:** `v5.0.3` with 14 synchronized anchors, published 2026-10-30 on GitHub Release, both PyPI distributions, npm SDK and GHCR; the PyPI gateway distribution is published at `5.0.3` (§1.0e). Preceded by `v5.0.2` (2026-10-01, §1.0d), `v5.0.1` (2026-09-24/26, §1.0a) and `v5.0.0` (2026-09-16 except PyPI `aegis-latent-core`, §1.0).
-**External baseline:** `v5.0.3` published and read back 2026-10-30 — GitHub Release, PyPI `aegis-latent-core`/`aegis-latent-sdk` `5.0.3`, npm `aegis-latent-sdk` `5.0.3`, and both GHCR images. The previous release `v5.0.2` was read back 2026-10-01 with GHCR digest `sha256:601dfb39…a63189e`. Prior `v4.1.2` remains the last release before `5.0.1` completed the set; `v4.0.1` had failed tag workflows, and the `4.0.0` registry objects carry no attributed provenance from them
+**Status:** `5.1.0` under the Aegis Commercial License 1.0, published 2026-11-19 on GitHub Release, both PyPI distributions, npm SDK and GHCR; the PyPI gateway distribution is published at `5.1.0` (`docs/RELEASE_STATUS.md` §1.0f). The previous published release is `v5.0.3` under the licence it shipped with (§1.0e); `v5.0.2` (2026-10-01, §1.0d), `v5.0.1` (2026-09-24/26, §1.0a) and `v5.0.0` (2026-09-16 except PyPI `aegis-latent-core`) remain historical. Source metadata does not establish external lifecycle or target-acceptance state.
+**Last verified:** 2026-11-23 UTC
+**Release baseline:** checked-out source `5.1.0` with fourteen synchronized anchors under `LicenseRef-Aegis-Commercial-1.0`. Most recent published release: `5.1.0`, published 2026-11-19 on every surface (PyPI, npm, GHCR) — read back confirmed in `docs/RELEASE_STATUS.md` §1.0f. `v5.0.3`, `v5.0.2`, `v5.0.1`, `v5.0.0` and `v4.1.2` remain historical.
+**External baseline:** `5.1.0` published and read back 2026-11-19 — GitHub Release, PyPI `aegis-latent-core`/`aegis-latent-sdk` `5.1.0`, npm `aegis-latent-sdk` `5.1.0`, and both GHCR images. Per-surface digests are recorded in `docs/RELEASE_STATUS.md` §1.0f.
 **Purpose:** Single source of truth for work that is implemented, measured, deployment-dependent, or still open.
 
 ## Status rules
@@ -171,7 +171,7 @@ The historical v3.1.0 distribution passed its declared publication gate, but it 
 
 ## Audit backlog — v5.0.1-prep (2026-09-21)
 
-A deep audit of this baseline (forensic scan of the code surface, claims and quantitative cross-reference across every `.md`/`.txt`, regulator/article verification, governance coverage; full record with per-finding verification in [`AUDIT_REPORT_v5.0.1_PREP.md`](archive/AUDIT_REPORT_v5.0.1_PREP.md)) produced **94 findings**. Of those, 26 require engineering or documentation work beyond a wording fix and are ticketed here; each ticket is also a registry row (`REG-D05`–`REG-D30`, state `OPEN`, [Registry](REGISTRY.md) §4.6) and, where it is a boundary rather than a bug, an unsupported-claims entry (`UC-050`–`UC-058`, [Unsupported Claims](institutional/UNSUPPORTED_CLAIMS.md)). The audit did **not** fix these items — nothing here is reported as done.
+A deep audit of this baseline (forensic scan of the code surface, claims and quantitative cross-reference across every `.md`/`.txt`, regulator/article verification, governance coverage; full record with per-finding verification in [`AUDIT_REPORT_v5.0.1_PREP.md`](archive/AUDIT_REPORT_v5.1.0_PREP.md)) produced **94 findings**. Of those, 26 require engineering or documentation work beyond a wording fix and are ticketed here; each ticket is also a registry row (`REG-D05`–`REG-D30`, state `OPEN`, [Registry](REGISTRY.md) §4.6) and, where it is a boundary rather than a bug, an unsupported-claims entry (`UC-050`–`UC-058`, [Unsupported Claims](institutional/UNSUPPORTED_CLAIMS.md)). The audit did **not** fix these items — nothing here is reported as done.
 
 - [x] **AUD-01 [P1] — Audit evidence endpoint returns HTTP 500 for every node (JCS projection)**
   - **Affected files:** aegis/proxy/audit_api.py (handler at :233-234; canonicalizer in aegis/core/forensic_bundle.py)

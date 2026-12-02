@@ -128,7 +128,8 @@ fn verification_refuses_a_proof_about_another_tree() {
 
     let circuit = WafPassInclusionCircuit::new(shape, forged_witness).unwrap();
     let (prover_key, verifier_key) = setup(shape).expect("setup");
-    let proof = prove(&prover_key, &verifier_key, circuit).expect("the forged tree is internally valid");
+    let proof =
+        prove(&prover_key, &verifier_key, circuit).expect("the forged tree is internally valid");
 
     verify(&proof, &verifier_key, &forged_root).expect("valid against its own root");
     let error = verify(&proof, &verifier_key, &honest_root)
