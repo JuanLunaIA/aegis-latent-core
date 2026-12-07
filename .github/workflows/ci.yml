@@ -756,7 +756,7 @@ jobs:
           mkdir sbom-root
           git archive --format=tar.gz --output="aegis-source-${GITHUB_SHA}.tar.gz" HEAD
           tar -xzf "aegis-source-${GITHUB_SHA}.tar.gz" -C sbom-root
-      - uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610 # v0
+      - uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           path: sbom-root
           format: spdx-json
