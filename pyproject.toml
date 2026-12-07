@@ -46,7 +46,7 @@ dependencies = [
     "protobuf>=5.0.0",
     "redis>=5.0.0",
     "requests>=2.31.0",
-    "cryptography>=50.0.0,<51.0.0",
+    "cryptography>=50.0.0,<52.0.0",
     "cbor2>=5.9.0",
     # Rate-limiter TTL eviction (MEDIUM-01 fix). Soft dependency — graceful
     # fallback to plain dict with a one-time warning when not installed.
